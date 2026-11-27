@@ -86,12 +86,6 @@
 		(color 0 0 0 0)
 		(uuid "3e09270c-684b-4c06-a074-d8f5a3aea117")
 	)
-	(junction
-		(at 181.61 109.22)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "72a58687-97ab-4938-9598-16403895510e")
-	)
 	(wire
 		(pts
 			(xy 175.26 114.3) (xy 207.01 114.3)
@@ -101,16 +95,6 @@
 			(type default)
 		)
 		(uuid "11eb3a1e-b1aa-44bf-83f4-87ef7503489a")
-	)
-	(wire
-		(pts
-			(xy 175.26 109.22) (xy 181.61 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1b051120-4633-4a0c-8eb3-58047433b3ca")
 	)
 	(wire
 		(pts
@@ -154,16 +138,6 @@
 	)
 	(wire
 		(pts
-			(xy 186.69 118.11) (xy 186.69 185.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "40bfbda3-6d29-452d-926b-dff718180bf1")
-	)
-	(wire
-		(pts
 			(xy 244.475 128.27) (xy 257.81 128.27)
 		)
 		(stroke
@@ -174,7 +148,7 @@
 	)
 	(wire
 		(pts
-			(xy 181.61 109.22) (xy 207.01 109.22)
+			(xy 181.61 110.49) (xy 207.01 110.49)
 		)
 		(stroke
 			(width 0)
@@ -254,7 +228,7 @@
 	)
 	(wire
 		(pts
-			(xy 181.61 109.22) (xy 181.61 179.07)
+			(xy 181.61 110.49) (xy 181.61 179.07)
 		)
 		(stroke
 			(width 0)
@@ -271,6 +245,16 @@
 			(type default)
 		)
 		(uuid "bfd0f969-58be-4956-a1d6-7da5c43ef644")
+	)
+	(wire
+		(pts
+			(xy 175.26 106.68) (xy 207.01 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4ee47f9-0e1c-4b3f-adb9-eb73e71358a0")
 	)
 	(wire
 		(pts
@@ -291,26 +275,6 @@
 			(type default)
 		)
 		(uuid "d85b794f-37bc-405a-9261-6bb2925f6083")
-	)
-	(wire
-		(pts
-			(xy 207.01 118.11) (xy 186.69 118.11)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e4d86c8a-3ebf-4c6f-8fb4-29136c7d1839")
-	)
-	(wire
-		(pts
-			(xy 186.69 185.42) (xy 175.26 185.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ec3f11a6-ee7b-4c6d-a7d5-76971449274e")
 	)
 	(sheet
 		(at 146.685 102.87)
@@ -351,8 +315,8 @@
 				(justify left top)
 			)
 		)
-		(pin "+3V3_A" input
-			(at 175.26 109.22 0)
+		(pin "+3V3_RF" output
+			(at 175.26 106.68 0)
 			(uuid "e1000001-0000-0000-0000-000000000001")
 			(effects
 				(font
@@ -429,7 +393,7 @@
 			)
 		)
 		(pin "+3V3_A" input
-			(at 207.01 109.22 180)
+			(at 207.01 110.49 180)
 			(uuid "e1000002-0000-0000-0000-000000000002")
 			(effects
 				(font
@@ -441,16 +405,6 @@
 		(pin "VDET" input
 			(at 207.01 114.3 180)
 			(uuid "e1000002-0000-0000-0000-000000000003")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "ANALOG_PWR" output
-			(at 207.01 118.11 180)
-			(uuid "e1000002-0000-0000-0000-000000000005")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -518,6 +472,16 @@
 				(justify left)
 			)
 		)
+		(pin "+3V3_RF" input
+			(at 207.01 106.68 180)
+			(uuid "72610c9f-73ed-4709-9d07-2969ba1d9448")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(instances
 			(project "ad8317_powermeter"
 				(path "/a1b2c3d4-e5f6-7890-abcd-ef1234567890"
@@ -563,16 +527,6 @@
 					(italic yes)
 				)
 				(justify left top)
-			)
-		)
-		(pin "ANALOG_PWR" input
-			(at 175.26 185.42 0)
-			(uuid "e1000003-0000-0000-0000-000000000001")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
 			)
 		)
 		(pin "CHG_STAT" output
