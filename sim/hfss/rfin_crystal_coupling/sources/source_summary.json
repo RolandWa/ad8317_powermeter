@@ -1,0 +1,15 @@
+{
+ "imax_A": 0.0015259395165219617,
+ "idd_A": 0.0005000144424466734,
+ "vin_pp_V": 1.2999281806748826,
+ "vout_pp_V": 3.3443442472685514,
+ "crystal_current_peak_A": 0.0014138279328770786,
+ "crystal_drive_W": 7.196073925620503e-05,
+ "crystal_drive_limit_W": 0.0005,
+ "cl_eff_F": 1.0500000000000001e-11,
+ "fs_Hz": 7995431.18218161,
+ "gm_critical_S": 0.00022284777169307682,
+ "gm_used_S": 0.01,
+ "observation": "C20 = C21 = 18 pF give CL_eff of about 10.5 pF with 3 pF stray, not the 18 pF load of the crystal (about 30 pF each would be needed)",
+ "harmonic_limit_Hz": 400000000.0
+}

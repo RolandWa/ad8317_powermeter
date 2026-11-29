@@ -1,5 +1,7 @@
 # DESIGN REQUIREMENTS DOCUMENT (DRD)
 
+> Firmware baseline: see [standalone operation and R&S interoperability requirements](doc/Firmware_Requirements_RS_Emulation_Standalone.md). That review uses the current hierarchical schematic and identifies conflicts in the hardware, pin assignments, power sequencing, calibration and USB assumptions below. This DRD is historical design context where the documents disagree; it is not evidence of implemented firmware or verified R&S compatibility.
+
 **Project Title:** Handheld Micro-RF Power Meter (AD8317 + STM32F373RCTx)
 **Form Factor / Target Enclosure:** Hammond 1590A Ultra-Compact Shielded Chassis
 **Firmware Architecture:** Bare-Metal C / HAL Ecosystem
@@ -522,3 +524,42 @@ Review performed against KiCad schematic (Rev A board, 4-layer 1.6 mm FR-4).
 | OI-4 | **VDDA / VREF+ decoupling proximity** | ADC noise floor | Layout rule: 100 nF within 0.5 mm of pin 13; 1 µF C0G within 1 mm of pin 17 |
 | OI-5 | **Input matching network (C6 = 8.2 pF) self-resonance** | 0402 self-resonance ~3–4 GHz; above resonance C6 becomes inductive | Verify EMerge FEM simulation shows acceptable S11 at 6–10 GHz after accounting for inductive behaviour |
 3. **Always wrap SCPI text buffers safely**. The USBTMC command buffers must include string tokenization safety (`strtok_r` or `strncmp`) to avoid memory leak panics or buffer overflows during continuous automated sweeps
+
+
+---
+
+## 13. RF input isolation: computation tasks (HFSS on HPC)
+
+Status: tasks to compute, not results. Added 2026-11-27 after the HSE crystal (Abracon ABMM2-8.000MHZ-E2-T) and the switched RF rail (Q1, `+3V3_RF`) were added to the schematic. The PCB was updated from the schematic afterwards (committed state defcc25), so the study uses the real placement and routing of Y1, C20, C21 and the OSC lines; a placement variant is only a sensitivity case. The results are valid for that layout and must be repeated after any layout change near the crystal, the RF input or the shield.
+
+### 13.1 Goal and acceptance criterion
+
+The AD8317 is a broadband logarithmic detector (1 MHz to 10 GHz) and responds to the total power at its input, not to the selected frequency. Anything the 8 MHz crystal circuit couples into RFIN, at the fundamental or at any harmonic, adds to the measured power.
+
+- **Interference power** `P_int` is the total in-band power delivered to the AD8317 input (INHI) from the two crystal lines (OSC_IN, OSC_OUT), computed into 50 ohm from the S-parameters and the source spectrum.
+- **Meter sensitivity** `P_min(f)` is the lowest power with the specified accuracy. Until a qualified table exists, take it from the AD8317 datasheet log-conformance range, and state the value used. The calibration grid in this project is -54 to 0 dBm (RF-06); that is a characterization grid, not an accuracy specification.
+- **Requirement RFX-01 (effect of the crystal on the power measured at the SMA connector):** the instrument reports power referred to the SMA connector J1 (RF-01, calibration referenced to J1). The crystal-induced interference is therefore also stated as the equivalent power at J1: `P_int,J1(f) = P_int(f) - 20*log10|S21(f)|` in dB, with S21 from J1 to the AD8317 input pad (task T1) and the sum over the harmonics done in the linear domain. `P_min(f)` is the sensitivity at J1 (datasheet range plus the measured J1-to-chip loss until a qualified table exists).
+- **Requirement RFX-02 (limit):** `P_int,J1` is at least 10 dB below `P_min(f)` over the whole band, without shield and with shield J6 (both reported), for the realistic oscillator and for the worst-case square wave. The effect on the reading (error versus wanted power, 0.1, 0.5 and 1 dB) is stated at J1.
+- **Acceptance at the AD8317 input:** `P_int` at least 10 dB below `P_min(f)` over the whole band, without shield and with shield (report both); RFX-02 applies the same limit to the value referred to J1.
+- **Interference-limited minimum power:** an interferer `I` adds to a wanted signal `S` and causes an error of `10*log10(1 + I/S)` dB. Report the lowest `S` for which this error stays below 0.1, 0.5 and 1 dB, per frequency and for the total, shielded and unshielded.
+
+### 13.2 Tasks
+
+| ID | Task | Input | Output |
+|---|---|---|---|
+| T1 | Re-analyse S11 and S21 of the RF input path from SMA J1 to the AD8317 input pad, 0.05 to 10 GHz, on the current PCB revision, without shield and with shield J6 | `kicad/ad8317_powermeter.kicad_pcb` (snapshot, record the hash), `sim/hfss/` models, previous results in `sim/hfss/rev_d70857a/`, AD8317 input S11 models in `sim/` | Touchstone files, plots, comparison with the previous revision (delta in dB) |
+| T2 | Extract S-parameters between the two crystal lines and RFIN: ports at OSC_IN (U2 pin 5), OSC_OUT (U2 pin 6), AD8317 input (and J1 if useful); S31 and S32 (to RFIN) from 8 MHz to 10 GHz | Committed PCB (defcc25) with the real placement and routing of Y1, C20, C21 and the OSC lines; a placement variant only as a sensitivity case | Touchstone files, S31 and S32 versus frequency per variant |
+| T3 | Build the source model: Pierce oscillator with the ABMM2 crystal (8 MHz, ESR max 72 ohm, C0 max 7 pF, CL 18 pF, drive level max 500 uW), STM32F373 HSE inverter (gm at least 10 mA/V at start-up, feedback resistor about 200 kohm, CMOS high-speed gate) and load capacitors C20 = C21 = 18 pF. Output: time-domain waveforms at OSC_IN and OSC_OUT and their harmonic spectra | STM32F373 datasheet (en.DM00046749.pdf, HSE section) and ABMM2 datasheet | SPICE netlist (ngspice or equivalent), waveforms, spectra up to 10 GHz |
+| T4 | Worst-case source: a rail-to-rail 3.3 V square wave at 8 MHz with the I/O edge time of the processor, on both lines, in addition to the realistic oscillator of T3 | STM32F373 datasheet (I/O output characteristics) | Spectrum per line |
+| T5 | Combine: `P_int(f_h) = P_src(f_h) * |S3x(f_h)|^2` per harmonic and per line, sum in the linear domain, convert to dBm; add the AD8317 frequency-dependent response when expressing the effect as a reading | T2, T3, T4, AD8317 datasheet | `P_int` per harmonic and total, dBm, per variant |
+| T6 | Shield: repeat T2 and T5 with the shield J6 (Laird BMI-S-101 footprint 13.66 x 12.70 mm, placed on the PCB at its real position, covering the AD8317 and the RF input) and without it. There is no shield over the crystal in the design; the crystal Y1 (ABMM2) has a ceramic package with a metal lid connected to GND (pads 2 and 4), which is modelled in both cases. Shield geometry from the Laird drawing doc/bmi-s-101-sales.pdf (12.70 mm along X, 13.66 mm along Y, height 2.54 mm, wall 0.20 mm, tin-plated steel, two 3.00 x 0.50 mm notches per side); own modification of the user: on the west wall the lower edge is cut away over the whole length between the pads (y 80.47 to 88.67 mm) with 1.0 mm clearance above the PCB | PCB (J6 outline and position), ABMM2 datasheet | Shielding effectiveness of J6 (difference of `P_int` in dB) |
+| T7 | Sensitivity comparison and minimum measurable power as defined in 13.1, with margin to `P_min` | T5, T6 | Table: variant versus `P_int`, margin, interference-limited minimum power |
+| T8 | HPC execution plan and results | Cluster (head node 24 cores and 256 GB, two compute nodes 12 cores and 32 GB each), license counts from the status command | Job table: task, node, cores, memory, solve time |
+| T9 | Report | All of the above | One report (Markdown and PDF) with assumptions, geometry, models, plots, tables, T1 comparison, conclusions and open points |
+
+### 13.3 Constraints and notes for the calculations
+
+- Below about 100 MHz a full-wave 3D solver converges poorly for such weak coupling; use a quasi-static extraction (capacitance and mutual inductance) for 8 to 100 MHz and stitch it to the full-wave result, and say where the stitch is.
+- The crystal fundamental (8 MHz) and its low harmonics are in the AD8317 band; the detector is flat enough there that they cannot be ignored.
+- The PCB does not yet contain the new Y1 footprint and its routing; the results are therefore a design study that must be repeated on the final layout (placement of Y1, routing of OSC_IN and OSC_OUT, shield outline).
+- The calculation sets may be split across the cluster nodes by task and variant, as long as each model is solved once with the same mesh settings.

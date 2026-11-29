@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "RF Frontend")
-		(date "2026-07-19")
+		(date "2026-11-29")
 		(rev "A")
 		(company "Author")
 		(comment 1 "SMA (J1 Wurth Elektronik 60312202114307)")

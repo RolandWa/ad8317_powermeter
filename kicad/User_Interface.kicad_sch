@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "RF Frontend")
-		(date "2026-07-19")
+		(date "2026-11-29")
 		(rev "A")
 		(company "Author")
 		(comment 1 "SMA (J1 Wurth Elektronik 60312202114307)")
@@ -4401,7 +4401,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "7e1edb31-8a23-4385-8868-d5beb73536e7")
 		(property "Reference" "J3"
@@ -4426,7 +4426,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical"
 			(at 115.57 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -4460,6 +4460,17 @@
 			)
 		)
 		(property "Mouser" ""
+			(at 115.57 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C5116483"
 			(at 115.57 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -4603,7 +4614,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 104.14 101.6 0)
+			(at 97.79 97.282 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "RF Frontend")
-		(date "2026-07-19")
+		(date "2026-11-29")
 		(rev "A")
 		(company "Author")
 		(comment 1 "SMA (J1 Wurth Elektronik 60312202114307)")
@@ -1505,6 +1505,24 @@
 						)
 					)
 				)
+				(pin power_in line
+					(at 0 -12.7 90)
+					(length 2.54)
+					(name "EP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
 			)
 			(embedded_fonts no)
 		)
@@ -1768,6 +1786,16 @@
 	)
 	(wire
 		(pts
+			(xy 166.37 83.82) (xy 166.37 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7cf1e293-d838-45d7-bb35-75d8cfbae51a")
+	)
+	(wire
+		(pts
 			(xy 184.15 106.68) (xy 187.96 106.68)
 		)
 		(stroke
@@ -1815,6 +1843,16 @@
 			(type default)
 		)
 		(uuid "8cd8dfe2-572f-4488-bbea-068fe1f27944")
+	)
+	(wire
+		(pts
+			(xy 158.75 118.11) (xy 161.29 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8d4920b2-f7b4-4215-8644-5403f675b925")
 	)
 	(wire
 		(pts
@@ -2060,7 +2098,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 166.37 92.71 0)
+		(at 166.37 83.82 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2068,10 +2106,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "1ad0b93c-7cf1-4555-849c-70a201abf871")
 		(property "Reference" "#FLG02"
-			(at 166.37 99.06 0)
+			(at 166.37 90.17 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2082,7 +2119,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 166.37 97.79 0)
+			(at 172.974 81.788 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2092,7 +2129,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 166.37 92.71 0)
+			(at 166.37 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2103,7 +2140,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 166.37 92.71 0)
+			(at 166.37 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2114,7 +2151,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 166.37 92.71 0)
+			(at 166.37 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2654,7 +2691,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "72fc9d95-0208-436f-85a4-37eac3cb2127")
 		(property "Reference" "J1"
 			(at 91.186 94.234 0)
@@ -2678,7 +2715,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_SMD_Wurth:J_Wurth_WR-SMA_60312202114307"
+		(property "Footprint" "ad8317_custom:J_Wurth_60312202114307_OPT"
 			(at 78.74 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -3095,6 +3132,9 @@
 		)
 		(pin "6"
 			(uuid "37c2ff3d-6aa5-4813-a42b-8c615af8b7a0")
+		)
+		(pin "9"
+			(uuid "86042c9a-364f-43d5-96af-ec89b80f81a9")
 		)
 		(instances
 			(project "ad8317_powermeter"

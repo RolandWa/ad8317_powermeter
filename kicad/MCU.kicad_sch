@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "RF Frontend")
-		(date "2026-07-19")
+		(date "2026-11-29")
 		(rev "A")
 		(company "Author")
 		(comment 1 "SMA (J1 Wurth Elektronik 60312202114307)")
@@ -7055,10 +7055,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "1fd04080-c8b6-464f-8a8e-816f89016074")
 		(property "Reference" "Q1"
-			(at 271.78 38.0999 0)
+			(at 274.574 35.306 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7069,7 +7068,7 @@
 			)
 		)
 		(property "Value" "AO3401A"
-			(at 271.78 40.6399 0)
+			(at 274.574 37.592 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

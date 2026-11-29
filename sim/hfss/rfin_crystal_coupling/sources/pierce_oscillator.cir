@@ -1,0 +1,14 @@
+* Pierce oscillator, STM32F373 HSE + ABMM2 (design model, parameters see source_models.py)
+Vb bias 0 1.65
+B1 out 0 I = -0.00152594*tanh(0.01*(V(in)-V(bias))/0.00152594)
+Ro out bias 2000.0
+Rf in out 200000.0
+C20 in 0 2.1e-11
+C21 out 0 2.1e-11
+C0x in out 7e-12
+Lm in n1 0.0198119165
+Cm n1 n2 2e-14
+Rm n2 out 72.0
+.ic v(in)=1.66 v(out)=1.65
+.tran 0.3125n 200u uic
+.end
