@@ -16,7 +16,7 @@ PTS.update({"R1_pad1": (145.8, 84.99), "R1_pad2": (145.8, 86.01), "C1_pad1": (14
             "trk_146.0": (146.0, 84.96), "INHI_pad": (149.575, 85.385), "P4": (143.2, 84.96)})
 
 
-def main(project, design, out):
+def main(project, design, out, positions_only=False):
     from ansys.aedt.core import Hfss, Q3d
     cls = Q3d if design.upper().startswith("Q3D") else Hfss
     app = cls(project=str(project), design=design, version="2026.1", non_graphical=True, new_desktop=True, close_on_exit=True)
@@ -27,7 +27,7 @@ def main(project, design, out):
             names = [n for n in m.get_bodynames_from_position([x, -y, FCU_MID], include_non_model=False) if m[n].material_name.lower() == "copper"]
             res["points"][k] = names
             print(k, (x, y), names, flush=True)
-        if hasattr(app, "net_names"):
+        if hasattr(app, "net_names") and not positions_only:
             seen = {n for v in res["points"].values() for n in v}
             res["nets_of_bodies"] = {}
             for net in app.net_names:
@@ -39,6 +39,16 @@ def main(project, design, out):
                     print("net", net, len(members), hit, flush=True)
     finally:
         app.release_desktop(close_projects=True, close_desktop=True)
+    # verdict: one copper body from the P4 port point along the whole trace to the R1 pad 1 and the C1 pad 1; C1 pad 2 = INHI pad body, R1 pad 2 = GND body
+    pts = res["points"]
+    trace = [v for k, v in pts.items() if k.startswith("x")]
+    body = pts["P4"][0] if pts["P4"] else None
+    rfin_ok = bool(body) and all(v == [body] for v in trace) and pts["R1_pad1"] == [body] and pts["C1_pad1"] == [body] and pts["trk_146.0"] == [body]
+    chip_ok = bool(pts["C1_pad2"]) and pts["C1_pad2"] == pts["INHI_pad"] and pts["C1_pad2"] != [body]
+    res["verdict"] = {"rfin_body": body, "continuous_P4_to_R1_C1": rfin_ok, "C1_pad2_is_INHI_body": chip_ok,
+                      "R1_pad2_body": pts["R1_pad2"], "gaps_x": [k for k, v in pts.items() if k.startswith("x") and v != ([body] if body else None)]}
+    res["ok"] = bool(rfin_ok and chip_ok)
+    print("VERDICT", json.dumps(res["verdict"]), "ok" if res["ok"] else "FAIL", flush=True)
     if out:
         Path(out).write_text(json.dumps(res, indent=1))
 
@@ -48,5 +58,6 @@ if __name__ == "__main__":
     ap.add_argument("--project", required=True)
     ap.add_argument("--design", default="XT")
     ap.add_argument("--out", default="")
+    ap.add_argument("--positions-only", action="store_true", help="skip the read of all net members (the heavy call; AEDT crashed there on 2026-11-30)")
     a = ap.parse_args()
-    main(a.project, a.design, a.out)
+    main(a.project, a.design, a.out, a.positions_only)

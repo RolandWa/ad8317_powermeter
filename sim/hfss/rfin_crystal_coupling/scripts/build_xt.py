@@ -19,6 +19,7 @@ from pathlib import Path
 # Region of the layout kept in the model, KiCad coordinates [mm]; margins >= 4 mm beyond shield and crystal group.
 X_MIN, X_MAX = 140.3, 171.5      # J1 rear pad at 140.445 is just inside; U2 pins 5/6 at x=162.9 plus 8 mm
 Y_MIN, Y_MAX = 69.0, 93.5        # crystal group top 71.3, shield bottom 91.2 plus margin
+USB_FAR_X = 180.0                # mm, far-end ports of the USB lines (usb_* variants; prepare --x-max 182)
 AIR_OFFSET_MM = 8.0              # air padding around the board region (radiation boundary); lambda/4 at 10 GHz is 7.5 mm
 
 # Stackup JLC04161H-3313 as stored in the KiCad PCB file (copper, dielectric thickness in mm; eps_r/tan_d from the same file)
@@ -154,7 +155,7 @@ def finish(work, variant):
     if mdir.exists():
         raise FileExistsError(mdir)
     mdir.mkdir(parents=True)
-    global STEP_LOG
+    global STEP_LOG, X_MAX
     STEP_LOG = mdir / "steps.log"
     step(f"finish {variant}: copy master")
     src = work / "master" / "XT_master.aedt"
@@ -164,6 +165,9 @@ def finish(work, variant):
         shutil.copytree(work / "master" / "XT_master.aedtresults", mdir / f"XT_{variant}.aedtresults")
     man = json.loads((work / "cutout_manifest.json").read_text())
     comps = man["components"]
+    X_MAX = man["region_kicad_mm"][2]       # the USB models use a longer region (prepare --x-max); the crystal models keep 171.5 mm
+    usb = variant.startswith("usb_")
+    base = variant[4:] if usb else variant   # usb_noshield / usb_shield_rf: same model as noshield / shield_rf plus ports on the USB lines
     app = Hfss(project=str(proj), version="2026.1", non_graphical=True, new_desktop=True, close_on_exit=True)
     report = {"variant": variant, "ports": {}, "lumped": {}, "assumptions": []}
     try:
@@ -261,6 +265,18 @@ def finish(work, variant):
         report["assumptions"].append(f"RFIN port at x={x_rf:.2f} mm on the J1-In trace (J1 pad has no In1 below); connector and the trace piece before the port are not modelled")
         vertical_port("P5_Y1_PAD1", pin("Y1", "1"))
         vertical_port("P6_Y1_PAD3", pin("Y1", "3"))
+        if usb:
+            # USB data lines of the MCU (U2 pins 45 = USB_DP and 44 = USB_DN, F.Cu pads at x = 174.275 mm), same port type as OSC_IN / OSC_OUT; the lines run
+            # on F.Cu along y = 83.82 (DP) and 84.13 (DN) to the filter FL1 at x = 203.5 mm. The model ends at x = X_MAX: far-end ports terminate each line there
+            # (closed with 50 ohm in post-processing), instead of leaving an open stub of the cut line.
+            vertical_port("P7_USB_DP", pin("U2", "45"))
+            vertical_port("P8_USB_DN", pin("U2", "44"))
+            for pname, y_kicad in (("P9_USB_DP_FAR", 83.82275), ("P10_USB_DN_FAR", 84.12725)):
+                x_far = USB_FAR_X
+                if not (copper_at(x_far, -(-y_kicad), fcu_mid) and copper_at(x_far, -(-y_kicad), in1_mid)):
+                    raise RuntimeError(f"{pname}: no F.Cu/In1 copper at x={x_far}, y={y_kicad}")
+                vertical_port(pname, {"pos_mm": [x_far, -y_kicad]})
+            report["assumptions"].append(f"USB far-end ports at x={USB_FAR_X} mm on the USB_DP/USB_DN lines (termination of the cut lines); connector side (FL1, J2) not modelled, the lines continue 23 mm beyond the model")
 
         app.save_project()
         step("saved before shield step")
@@ -314,7 +330,7 @@ def finish(work, variant):
                 step(f"{name}: touching check not available: {exc}")
             report.setdefault("cans", {})[name] = {"solder_blocks": len(blocks), "outline_kicad_mm": [x0, y0, x1, y1], "block_names": blocks}
 
-        if variant.startswith("shield_rf"):
+        if base.startswith("shield_rf"):
             if "shield_nisilver" not in app.materials.material_keys:
                 mat = app.materials.add_material("shield_nisilver")
                 mat.conductivity = SHIELD_SIGMA
@@ -327,7 +343,7 @@ def finish(work, variant):
             can("Shield_RF", r["cx"] - r["w"] / 2, r["cx"] + r["w"] / 2, r["cy"] - r["h"] / 2, r["cy"] + r["h"] / 2, j6boxes)
             report["assumptions"].append(f"shield height {SHIELD_H_MM} mm, wall {SHIELD_WALL_MM} mm, sigma {SHIELD_SIGMA} S/m [?]; J6 solder = blocks on the J6 pads")
 
-        if variant.endswith("_y1"):
+        if base.endswith("_y1"):
             # ABMM2: ceramic package 6.0 x 3.6 x 1.2 mm with a metal lid tied to GND through pads 2 and 4 (datasheet note 3 as quoted in the DRD).
             # Body: alumina, eps_r 9.4, tan_d 0.0004 [?]; lid 0.1 mm copper-like [?]; corner posts 0.5 x 0.5 mm from pads 2/4 to the lid represent the
             # internal lid connection. Ports stay at pads 1 and 3. All dimensions except the outline are assumptions.
@@ -380,9 +396,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["prepare", "export", "finish"])
     ap.add_argument("--work", required=True)
-    ap.add_argument("--variant", default="noshield", choices=["noshield", "shield_rf", "noshield_y1", "shield_rf_y1"])
+    ap.add_argument("--variant", default="noshield", choices=["noshield", "shield_rf", "noshield_y1", "shield_rf_y1", "usb_noshield", "usb_shield_rf"])
     ap.add_argument("--odb-edb", default=None)
+    ap.add_argument("--x-max", type=float, default=None, help="prepare only: east edge of the cut-out region in mm (default 171.5; USB models 182.0)")
     a = ap.parse_args()
+    if a.x_max is not None:
+        X_MAX = a.x_max
     w = Path(a.work)
     if a.stage == "prepare":
         prepare(w, Path(a.odb_edb))

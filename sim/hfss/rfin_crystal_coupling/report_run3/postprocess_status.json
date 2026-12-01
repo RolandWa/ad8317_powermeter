@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "noshield": "solved",
+  "shield_rf": "solved",
+  "noshield_y1": "solved",
+  "shield_rf_y1": "solved"
+ },
+ "q3d": {
+  "noshield": true,
+  "shield_rf": false,
+  "noshield_y1": false,
+  "shield_rf_y1": false
+ },
+ "sources": [
+  "T3 Pierce",
+  "T4 square 5 ns",
+  "T4 square 1 ns"
+ ]
+}

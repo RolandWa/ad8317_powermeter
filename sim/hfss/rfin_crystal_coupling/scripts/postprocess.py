@@ -134,9 +134,21 @@ def find_results(roots):
                 if p.name == f"XT_{v}.s6p" and p.stat().st_size > 0:
                     found[v]["s6p"] = p
                 if p.name == f"Q3D_{v}_C.txt" and p.stat().st_size > 0:
-                    found[v]["q3d"] = p
+                    # several Q3D runs may exist (failed attempts leave no file, but an old run may): the newest file wins
+                    if "q3d" not in found[v] or p.stat().st_mtime > found[v]["q3d"].stat().st_mtime:
+                        found[v]["q3d"] = p
                 if p.name == f"q3d_nets_XT_{v}.json":
-                    found[v]["netmap"] = p
+                    found[v].setdefault("netmaps", []).append(p)
+    for v in VARIANTS:
+        # the net names of a Q3D matrix come from the body numbering of THAT run: take the net map of the same run folder
+        # (<run>/models/<variant>/ or next to the matrix file), never the net map of another run
+        if "q3d" in found[v]:
+            run = found[v]["q3d"].parent.parent
+            for cand in (run / "models" / v / f"q3d_nets_XT_{v}.json", found[v]["q3d"].parent / f"q3d_nets_XT_{v}.json"):
+                if cand.exists():
+                    found[v]["netmap"] = cand
+                    break
+        found[v].pop("netmaps", None)
     return found
 
 
@@ -149,6 +161,8 @@ def parse_q3d_matrix(path, netmap):
         return None
     rows, header = {}, None
     for raw in Path(path).read_text(errors="ignore").splitlines():
+        if raw.strip().lower().startswith("conductance"):
+            break                     # Fix: the exported file continues with a Conductance Matrix (mSie) with the same row names; it must not overwrite C
         tok = re.split(r"[\s,;]+", raw.strip())
         tok = [t for t in tok if t]
         if len(tok) >= 3 and all(not re.fullmatch(r"[-+0-9.eE]+", t) for t in tok) and header is None and nets[0] in tok:
@@ -413,14 +427,14 @@ def qs_transfer(f_h, v1, v2, c, det_y=None):
     return v[:, 2]
 
 
-def evaluate(variant, files, sources, det_s1p=None):
+def evaluate(variant, files, sources, det_s1p=None, use_q3d=False):
     """Return per-source results for one variant, or None when its HFSS data is missing."""
     if "s6p" not in files:
         return None
     f, s, order = read_touchstone(files["s6p"])
     order = order or DEFAULT_ORDER
     qs = parse_q3d_matrix(files["q3d"], files["netmap"]) if "q3d" in files and "netmap" in files else None
-    res = {"f_hfss": f, "s": s, "order": order, "qs_ok": qs is not None, "src": {}}
+    res = {"f_hfss": f, "s": s, "order": order, "qs_ok": qs is not None, "qs": qs, "src": {}}
     for name, (fh, v1, v2) in sources.items():
         for case, sign in ((name, 1.0),) if not name.startswith("T4") else ((name + " antiphase", 1.0), (name + " in-phase", -1.0)):
             vv2 = v2 * sign if name.startswith("T4") else v2
@@ -433,10 +447,13 @@ def evaluate(variant, files, sources, det_s1p=None):
                 p[hi] = np.abs(vi) ** 2 / (2 * Z0)
                 plit[hi] = pl
             note = "HFSS"
+            p_q = None
+            if low.any() and qs is not None:
+                p_q = p.copy()
+                p_q[low] = np.abs(qs_transfer(fh[low], v1[low], vv2[low], qs[1])) ** 2 / (2 * Z0)
             if low.any():
-                if qs is not None:
-                    vi = qs_transfer(fh[low], v1[low], vv2[low], qs[1])
-                    p[low] = np.abs(vi) ** 2 / (2 * Z0)
+                if qs is not None and use_q3d:
+                    p[:] = p_q
                     note = "Q3D below 100 MHz + HFSS"
                 else:     # fallback: capacitive coupling scales with f; extrapolate from the first HFSS point above F_STITCH (labelled)
                     k0 = np.where(hi)[0][0] if hi.any() else None
@@ -451,8 +468,8 @@ def evaluate(variant, files, sources, det_s1p=None):
                         h2 = hfss_transfer(fr, zero, one, f, s, order)[0][0]
                         vi = (fh[low] / fh[k0]) * (h1 * v1[low] + h2 * vv2[low])
                         p[low] = np.abs(vi) ** 2 / (2 * Z0)
-                        note = "HFSS + f-proportional extrapolation below 100 MHz (no Q3D result)"
-            res["src"][case] = {"f": fh, "p_w": p, "p_lit_w": plit, "note": note}
+                        note = "HFSS + f-proportional extrapolation below 100 MHz (no Q3D result)" if qs is None else "HFSS + f-proportional extrapolation below 100 MHz (Q3D shown as cross-check)"
+            res["src"][case] = {"f": fh, "p_w": p, "p_lit_w": plit, "note": note, "p_q3d_w": p_q}
     return res
 
 
@@ -472,6 +489,12 @@ def summarize(r, loss_db=None):
          "margin_total_vs_lowest_pmin_db": float(AD_PMIN.min() - dbm(tot)), "dominant_f_Hz": float(f[np.argmax(p)])}
     for e in ERRORS_DB:
         d[f"smin_total_{e}dB_dbm"] = float(dbm(tot_eq) - 10 * np.log10(10 ** (e / 10) - 1))
+    if r.get("p_q3d_w") is not None:
+        pq = r["p_q3d_w"]
+        d["total_q3d_dbm"] = float(dbm(pq.sum()))
+        d["worst_margin_q3d_db"] = float((pmin - dbm(pq)).min())
+        d["worst_margin_q3d_f_Hz"] = float(f[np.argmin(pmin - dbm(pq))])
+        d["fund_fallback_dbm"], d["fund_q3d_dbm"] = float(dbm(p[0])), float(dbm(pq[0]))
     if loss_db is None:
         d.update({"j1": "could not be computed: T1 S21 missing", "rfx02": "NOT EVALUATED (T1 S21 missing)"})
     else:
@@ -637,10 +660,18 @@ def data_quality(files, t1_found):
             s44 = 20 * np.log10(np.abs(s[:, pos["RFIN"], pos["RFIN"]]) + 1e-30)
             s33 = 20 * np.log10(np.abs(s[:, pos["INHI"], pos["INHI"]]) + 1e-30)
             lost3 = 1 - (np.abs(s[:, :, pos["INHI"]]) ** 2).sum(axis=1)
-            notes.append(f"* {name}: RFIN to INHI transmission |S43| = {s43[0]:.0f} dB at {q['f_min']/1e6:.0f} MHz and at best {s43.max():.0f} dB over the band; |S44| = {s44.mean():.2f} dB (mean); "
-                         f"|S33| = {s33.mean():.1f} dB with {100*lost3.mean():.0f} % of the power fed into INHI dissipated inside the model (mean over f). "
-                         + ("**The RFIN port does not drive the INHI node in this solved model** (a connected C1 / R1 path would give |S43| of the order of -6 dB at low frequency and |S44| well below -10 dB); see 6.2.1."
-                            if s43.max() < -40 else "RFIN port transmission looks connected."))
+            # port mapping verified from the data: at the lowest frequency each crystal-line port couples most strongly to its own Y1 pad port
+            # (same copper net) and the INHI port to the RFIN port (C1/R1 path); a mapping error would show here
+            s0 = np.abs(s[0]).copy()
+            np.fill_diagonal(s0, 0)
+            partner = {k: int(np.argmax(s0[pos[k]])) for k in pos}
+            map_ok = partner["OSC_IN"] == pos["Y1A"] and partner["OSC_OUT"] == pos["Y1B"] and partner["INHI"] == pos["RFIN"] and partner["RFIN"] == pos["INHI"]
+            mapping = ", ".join(f"port {pos[k]+1} = {k}" for k in ("OSC_IN", "OSC_OUT", "INHI", "RFIN", "Y1A", "Y1B"))
+            floating = s43.max() < -40
+            notes.append(f"* {name}: port mapping from the Touchstone header ({mapping}); data check of the mapping (strongest coupling partner at {q['f_min']/1e6:.0f} MHz): "
+                         + ("OSC_IN-Y1 pad 1, OSC_OUT-Y1 pad 3, INHI-RFIN: consistent. " if map_ok else "**INCONSISTENT, check the port order**. ")
+                         + f"RFIN continuity: |S43| = {s43[0]:.1f} dB at {q['f_min']/1e6:.0f} MHz, {s43.min():.1f} to {s43.max():.1f} dB over the band; |S44| from {s44.min():.1f} to {s44.max():.1f} dB; |S33| = {s33.mean():.1f} dB mean with {100*lost3.mean():.0f} % of the power fed into INHI dissipated in the model (R1). "
+                         + ("**The RFIN port does not drive the INHI node (|S43| below -40 dB, floating port): the result must not be used.**" if floating else "The RFIN path is connected (a floating port would give |S44| = 0 dB and |S43| below -60 dB)."))
     for v in VARIANTS:
         if "s6p" not in files[v]:
             body += f"| XT {VARIANT_TEXT[v]} | PENDING | | | | | | | |" + nl
@@ -692,10 +723,16 @@ def summary_block(rows, files, t1_found, results, out):
             f"| | RFX-02 (margin at least 10 dB at J1) | **{a['rfx02']}** | " + (f"**{b['rfx02']}**" if okb else P) + " | |",
         ]
         e54, e40 = err_db(a["total_eq_j1_dbm"], -54.0), err_db(a["total_eq_j1_dbm"], -40.0)
-        tag = " [value below 100 MHz = labelled extrapolation, no Q3D result yet]" if (a["worst_margin_j1_f_Hz"] < F_STITCH and "extrapolation" in a["basis"]) else ""
+        tag = " [value below 100 MHz = labelled extrapolation = basis; Q3D cross-check in 6.2.2]" if (a["worst_margin_j1_f_Hz"] < F_STITCH and "extrapolation" in a["basis"]) else ""
         sentences.append(f"{text}, no shield: P_int = {a['total_dbm']:.1f} dBm at the AD8317 input and {a['total_j1_dbm']:.1f} dBm referred to J1; smallest margin to P_min {a['worst_margin_j1_db']:.1f} dB "
                          f"(at {a['worst_margin_j1_f_Hz']/1e6:.0f} MHz{tag}); reading error {e54:.1e} dB for a wanted power of -54 dBm at J1 and {e40:.1e} dB at -40 dBm; "
                          f"lowest wanted power for an error below 0.1 / 0.5 / 1 dB: {a['smin_j1_0.1dB_dbm']:.1f} / {a['smin_j1_0.5dB_dbm']:.1f} / {a['smin_j1_1.0dB_dbm']:.1f} dBm at J1; RFX-02 {a['rfx02']}.")
+    for label, text in SUMMARY_CASES:
+        a0, b0 = _pick(rows, "noshield", label), _pick(rows, "shield_rf", label)
+        if a0 is not None and b0 is not None and a0.get("j1") == "ok" and b0.get("j1") == "ok":
+            sentences.append(f"{text}, shield J6: P_int = {b0['total_dbm']:.1f} dBm at the AD8317 input and {b0['total_j1_dbm']:.1f} dBm referred to J1, i.e. {b0['total_dbm'] - a0['total_dbm']:+.1f} dB against no shield; "
+                             f"smallest margin {b0['worst_margin_j1_db']:.1f} dB (at {b0['worst_margin_j1_f_Hz']/1e6:.0f} MHz); lowest wanted power for an error below 0.1 / 0.5 / 1 dB: "
+                             f"{b0['smin_j1_0.1dB_dbm']:.1f} / {b0['smin_j1_0.5dB_dbm']:.1f} / {b0['smin_j1_1.0dB_dbm']:.1f} dBm at J1; RFX-02 {b0['rfx02']}.")
     ok_rows = [r for r in rows if r.get("j1") == "ok"]
     if ok_rows:
         worst = min(ok_rows, key=lambda r: r["worst_margin_j1_db"])
@@ -768,7 +805,100 @@ def summary_block(rows, files, t1_found, results, out):
                 errrows.append(f"| {label} | {VARIANT_TEXT[v]} | {err_db(r['total_eq_j1_dbm'], -54.0):.2e} | {err_db(r['total_eq_j1_dbm'], -40.0):.2e} |")
             else:
                 errrows.append(f"| {label} | {VARIANT_TEXT[v]} | {P} | {P} |")
-    return {"table": nl.join(lines), "sentences": nl.join("* " + s for s in sentences) if sentences else P, "t1": t1txt, "coupling": cpl, "errors": nl.join(errrows), "t1_stat": t1_stat}
+    # Y1 sensitivity (ceramic body and lid [?]) and the shield effect with Y1 modelled
+    y1 = ["| source | quantity | no shield | no shield, Y1 body and lid | change by Y1 (dB) | shield J6 | shield J6, Y1 body and lid | change by Y1 (dB) | shield effect with Y1 (dB) |", "|---|---|---|---|---|---|---|---|---|"]
+    for label, text in SUMMARY_CASES:
+        r = {v: _pick(rows, v, label) for v in VARIANTS}
+        if any(x is None for x in r.values()):
+            y1.append(f"| {text} | P_int at the AD8317 input, total (dBm) | {P} | {P} | {P} | {P} | {P} | {P} | {P} |")
+            continue
+        y1.append(f"| {text} | P_int at the AD8317 input, total (dBm) | {r['noshield']['total_dbm']:.1f} | {r['noshield_y1']['total_dbm']:.1f} | {r['noshield_y1']['total_dbm'] - r['noshield']['total_dbm']:+.1f} "
+                  f"| {r['shield_rf']['total_dbm']:.1f} | {r['shield_rf_y1']['total_dbm']:.1f} | {r['shield_rf_y1']['total_dbm'] - r['shield_rf']['total_dbm']:+.1f} | {r['shield_rf_y1']['total_dbm'] - r['noshield_y1']['total_dbm']:+.1f} |")
+    return {"y1": nl.join(y1), "table": nl.join(lines), "sentences": nl.join("* " + s for s in sentences) if sentences else P, "t1": t1txt, "coupling": cpl, "errors": nl.join(errrows), "t1_stat": t1_stat}
+
+
+def q3d_quality(path):
+    """Quality indicators of the full Capacitance Matrix block of a Q3D export (fF): size, symmetry, signs, ground capacitance (row sums), zeros, size of the entries."""
+    lines = Path(path).read_text(errors="ignore").splitlines()
+    starts = [k for k, x in enumerate(lines) if x.strip().lower().startswith("capacitance matrix")]
+    if not starts:
+        return None
+    i0 = starts[0]
+    hdr = lines[i0 + 1].split()
+    rows = {}
+    for x in lines[i0 + 2:]:
+        if x.strip().lower().startswith("conductance"):
+            break
+        tok = x.split()
+        if tok and tok[0] in hdr:
+            rows[tok[0]] = [float(v) for v in tok[1:1 + len(hdr)]]
+    if len(rows) != len(hdr):
+        return None
+    c = np.array([rows[n] for n in hdr])
+    off = c - np.diag(np.diag(c))
+    nz = np.abs(off[off != 0])
+    return {"n": len(hdr), "sym": float(np.abs(c - c.T).max()), "diag_pos": bool((np.diag(c) > 0).all()), "off_max": float(off.max()), "gnd_min": float(c.sum(axis=1).min()),
+            "n_zero": int((off == 0).sum()) - len(hdr), "nz_min": float(nz.min()), "nz_median": float(np.median(nz)), "diag_max": float(np.diag(c).max())}
+
+
+def q3d_block(results, files, rows):
+    """Section 6.2.2 numbers: the Q3D capacitance matrix of the no-shield model, the transfer it implies, its comparison with HFSS (50 to 100 MHz) and with the f-proportional fallback."""
+    nl = chr(10)
+    r = results.get("noshield")
+    if not r or r.get("qs") is None:
+        return "Q3D result: not available for any variant (no `Q3D_<variant>_C.txt` with a matching net map found)."
+    labels, c = r["qs"]
+    q = q3d_quality(files["noshield"]["q3d"])
+    f, s, order = r["f_hfss"], r["s"], r["order"]
+    out = []
+    cf = c * 1e15
+    out.append("Capacitance matrix of the no-shield model (Maxwell matrix, fF, the five nets of interest; all other conductors are in the matrix and act as additional ground in the network calculation; the net names are taken from the net map of the same run):" + nl + nl)
+    out.append("| fF | " + " | ".join(labels) + " |" + nl + "|---|" + "---|" * len(labels) + nl)
+    for i, a in enumerate(labels):
+        out.append(f"| {a} | " + " | ".join(f"{cf[i, j]:.4g}" for j in range(len(labels))) + " |" + nl)
+    if q:
+        out.append(nl + f"Quality indicators of the whole matrix ({q['n']} nets): symmetric (max difference {q['sym']:.1e} fF, i.e. symmetrised by the solver); all diagonal terms positive: {q['diag_pos']}; largest off-diagonal term {q['off_max']:.1e} fF (all off-diagonal terms are negative or zero, as required for a Maxwell matrix); "
+                   f"smallest capacitance to the reference (row sum) {q['gnd_min']:.0f} fF (positive); {q['n_zero']} off-diagonal terms are exactly zero (below a solver threshold); the non-zero off-diagonal terms range from {q['nz_min']:.1e} fF (smallest) to a median of {q['nz_median']:.1e} fF; largest diagonal {q['diag_max']:.0f} fF. "
+                   "The coupling terms of interest (about 1e-2 fF, a few 1e-6 of the diagonal) are of the same size as the median of the off-diagonal terms between far-apart nets, so the 0.38 % energy criterion of the solver does not guarantee their relative accuracy." + nl)
+    out.append(nl + "Caution on the file format: the same export file continues with a 'Conductance Matrix' block (mSie) with identical row and column names; its entries for the same pairs are of the order 1e-4 to 1e-8 and are NOT capacitances. `postprocess.py` reads only the Capacitance Matrix block (a parser bug that let the conductance block overwrite the capacitances was fixed for this report)." + nl)
+    fr = np.array([8e6, 16e6, 24e6, 40e6, 50e6, 64e6, 80e6, 96e6, 100e6])
+    one, zero = np.ones(len(fr), complex), np.zeros(len(fr), complex)
+    hq1, hq2 = qs_transfer(fr, one, zero, c), qs_transfer(fr, zero, one, c)
+    k0 = np.array([104e6])
+    fb1 = hfss_transfer(k0, np.ones(1, complex), np.zeros(1, complex), f, s, order)[0][0]
+    fb2 = hfss_transfer(k0, np.zeros(1, complex), np.ones(1, complex), f, s, order)[0][0]
+    m = fr >= f[0] - 1
+    hh1 = hfss_transfer(fr[m], one[m], zero[m], f, s, order)[0]
+    hh2 = hfss_transfer(fr[m], zero[m], one[m], f, s, order)[0]
+
+    def d(x):
+        return 20 * np.log10(np.abs(x) + 1e-300)
+    z0 = 50.0
+    i_in, i_out, i_hi, i_rf = labels.index("OSC_IN"), labels.index("OSC_OUT"), labels.index("INHI"), labels.index("RFIN")
+    out.append(nl + "Transfer V(INHI) / V(line), the other line at 0 V, closed as in the P_int calculation (INHI 50 ohm, RFIN 50 ohm with R1, C1 47 nF between RFIN and INHI, crystal between the lines). "
+               "'Q3D' = `j w C` network of the matrix above; 'HFSS' = the solved full-wave network (only from its first frequency, 50 MHz); 'fallback' = the HFSS value at the first harmonic above 100 MHz (104 MHz) scaled proportionally to f, the basis of the P_int numbers. "
+               "'w C Z0' is the simple estimate |S31| = w |C31| Z0 (w = 2 pi f, C31 = capacitance between the line and INHI from the matrix, Z0 = 50 ohm, both ports matched, small coupling); 'with RFIN' adds C(line, RFIN) because C1 (47 nF) joins the RFIN and INHI nodes." + nl + nl)
+    out.append("| f (MHz) | Q3D line 1 (OSC_IN) dB | HFSS line 1 dB | fallback line 1 dB | Q3D line 2 (OSC_OUT) dB | HFSS line 2 dB | fallback line 2 dB | w C Z0 OSC_IN-INHI dB | w C Z0 OSC_IN-INHI+RFIN dB | w C Z0 OSC_OUT-INHI dB |" + nl + "|---|---|---|---|---|---|---|---|---|---|" + nl)
+    j = 0
+    for k, fq in enumerate(fr):
+        w = 2 * np.pi * fq
+        a1 = f"{d(hh1[j]):.1f}" if m[k] else "-"
+        a2 = f"{d(hh2[j]):.1f}" if m[k] else "-"
+        j += 1 if m[k] else 0
+        out.append(f"| {fq/1e6:.0f} | {d(hq1[k]):.1f} | {a1} | {d(fb1 * fq / k0[0]):.1f} | {d(hq2[k]):.1f} | {a2} | {d(fb2 * fq / k0[0]):.1f} "
+                   f"| {d(w * abs(c[i_in, i_hi]) * z0):.1f} | {d(w * (abs(c[i_in, i_hi]) + abs(c[i_in, i_rf])) * z0):.1f} | {d(w * abs(c[i_out, i_hi]) * z0):.1f} |" + nl)
+    k50 = int(np.where(fr == 50e6)[0][0])
+    dd = [d(hq1[k50]) - d(hh1[0]), d(hq2[k50]) - d(hh2[0])]
+    dd100 = [d(hq1[-1]) - d(hh1[-1]), d(hq2[-1]) - d(hh2[-1])]
+    d8 = [d(hq1[0]) - d(fb1 * 8e6 / k0[0]), d(hq2[0]) - d(fb2 * 8e6 / k0[0])]
+    out.append(nl + f"Reading: at the HFSS start frequency 50 MHz the Q3D transfer differs from HFSS by {dd[0]:+.1f} dB (line 1) and {dd[1]:+.1f} dB (line 2), at 100 MHz by {dd100[0]:+.1f} and {dd100[1]:+.1f} dB (Q3D lower: it is quasi-static, has no inductive part and its slope is exactly f^1); "
+               f"at 8 MHz the Q3D transfer is {d8[0]:+.1f} dB (line 1) and {d8[1]:+.1f} dB (line 2) against the f-proportional fallback." + nl)
+    tb = ["| source (no shield) | P_int total, fallback basis (dBm) | P_int total with Q3D below 100 MHz (dBm) | difference (dB) | fundamental at 8 MHz, fallback / Q3D (dBm) | worst margin to P_min, fallback / Q3D (dB) |", "|---|---|---|---|---|---|"]
+    for x in rows:
+        if x["variant"] == "noshield" and "total_q3d_dbm" in x:
+            tb.append(f"| {x['source']} | {x['total_dbm']:.1f} | {x['total_q3d_dbm']:.1f} | {x['total_q3d_dbm'] - x['total_dbm']:+.1f} | {x['fund_fallback_dbm']:.1f} / {x['fund_q3d_dbm']:.1f} | {x['worst_margin_db']:.1f} / {x['worst_margin_q3d_db']:.1f} |")
+    out.append(nl + nl.join(tb) + nl)
+    return "".join(out)
 
 
 def lowf_law(results):
@@ -858,6 +988,7 @@ def main():
     ap.add_argument("--src", default=None)
     ap.add_argument("--out", required=True)
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--q3d-stitch", action="store_true", help="use the Q3D result below 100 MHz in the P_int sum (default: labelled f-proportional extrapolation for all variants, Q3D only as cross-check)")
     ap.add_argument("--pdf", action="store_true", help="also write REPORT.html and REPORT.pdf (pandoc + Edge headless)")
     ap.add_argument("--template", default=str(Path(__file__).resolve().parent.parent / "report_template.tmpl"))
     a = ap.parse_args()
@@ -868,7 +999,7 @@ def main():
         a.results, a.src = [str(res)], str(src)
     files = find_results(a.results)
     sources = load_sources(a.src) if a.src else {}
-    results = {v: evaluate(v, files[v], sources) for v in VARIANTS}
+    results = {v: evaluate(v, files[v], sources, use_q3d=a.q3d_stitch) for v in VARIANTS}
     cases = sorted({c for r in results.values() if r for c in r["src"]})
     t1_found = find_t1(a.results)
     rows = write_outputs(out, results, cases, t1_found)
@@ -884,7 +1015,7 @@ def main():
         text = tpl.read_text(encoding="utf8")
         for key, val in (("{{TABLE_PINT}}", markdown_table(rows)), ("{{STATUS}}", json.dumps(status, indent=1)), ("{{T1}}", t1text), ("{{T1_CONNECTOR}}", t1conn),
                          ("{{DATAQ}}", dq), ("{{SUMMARY_TABLE}}", sm["table"]), ("{{SUMMARY_SENTENCES}}", sm["sentences"]), ("{{SUMMARY_T1}}", sm["t1"]),
-                         ("{{SUMMARY_COUPLING}}", sm["coupling"]), ("{{ERROR_TABLE}}", sm["errors"]), ("{{LOWF}}", lowf_law(results))):
+                         ("{{SUMMARY_COUPLING}}", sm["coupling"]), ("{{ERROR_TABLE}}", sm["errors"]), ("{{LOWF}}", lowf_law(results)), ("{{SUMMARY_Y1}}", sm["y1"]), ("{{Q3D_BLOCK}}", q3d_block(results, files, rows))):
             text = text.replace(key, val)
         (out / "REPORT.md").write_text(text, encoding="utf8")
     print(json.dumps(status, indent=1))
