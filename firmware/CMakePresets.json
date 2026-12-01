@@ -1,0 +1,104 @@
+{
+	"version": 6,
+	"cmakeMinimumRequired": {
+		"major": 3,
+		"minor": 25,
+		"patch": 0
+	},
+	"configurePresets": [
+		{
+			"name": "base",
+			"hidden": true,
+			"generator": "Ninja",
+			"binaryDir": "C:/build/ad8317_fw/${presetName}",
+			"toolchainFile": "${sourceDir}/cmake/arm-none-eabi.cmake"
+		},
+		{
+			"name": "debug",
+			"inherits": "base",
+			"displayName": "Arm Debug (-Og -g3)",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Debug"
+			}
+		},
+		{
+			"name": "release",
+			"inherits": "base",
+			"displayName": "Arm Release (-Os)",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Release"
+			}
+		},
+		{
+			"name": "smoke",
+			"inherits": "base",
+			"displayName": "Toolchain smoke test (no HAL, no CubeMX output needed)",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Debug",
+				"FW_SMOKE": "ON"
+			}
+		},
+		{
+			"name": "native-base",
+			"hidden": true,
+			"generator": "Ninja",
+			"binaryDir": "C:/build/ad8317_fw/${presetName}",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Debug",
+				"FW_NATIVE_TEST": "ON",
+				"CMAKE_C_COMPILER": "C:/msys64/ucrt64/bin/gcc.exe"
+			}
+		},
+		{
+			"name": "native-test",
+			"inherits": "native-base",
+			"displayName": "Native host unit tests (Unity + CTest)"
+		},
+		{
+			"name": "native-coverage",
+			"inherits": "native-base",
+			"displayName": "Native host unit tests with gcov coverage",
+			"cacheVariables": {
+				"FW_COVERAGE": "ON"
+			}
+		}
+	],
+	"buildPresets": [
+		{
+			"name": "debug",
+			"configurePreset": "debug"
+		},
+		{
+			"name": "release",
+			"configurePreset": "release"
+		},
+		{
+			"name": "smoke",
+			"configurePreset": "smoke"
+		},
+		{
+			"name": "native-test",
+			"configurePreset": "native-test"
+		},
+		{
+			"name": "native-coverage",
+			"configurePreset": "native-coverage"
+		}
+	],
+	"testPresets": [
+		{
+			"name": "native-test",
+			"configurePreset": "native-test",
+			"output": {
+				"outputOnFailure": true
+			}
+		},
+		{
+			"name": "native-coverage",
+			"configurePreset": "native-coverage",
+			"output": {
+				"outputOnFailure": true
+			}
+		}
+	]
+}
