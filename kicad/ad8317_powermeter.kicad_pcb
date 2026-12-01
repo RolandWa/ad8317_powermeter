@@ -580,7 +580,7 @@
 				)
 			)
 		)
-		(attr smd)
+		(attr smd exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -4.58 -1.85)
@@ -2485,7 +2485,7 @@
 			)
 		)
 		(zone_connect 1)
-		(attr allow_soldermask_bridges)
+		(attr exclude_from_bom allow_soldermask_bridges)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -0.15 -0.75)
@@ -3486,7 +3486,7 @@
 				(pins "1" "2" "4" "3")
 			)
 		)
-		(attr smd)
+		(attr smd exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -3.36 -2.16)
@@ -3811,7 +3811,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd dnp)
+		(attr smd exclude_from_bom dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_poly
 			(pts
@@ -4920,7 +4920,7 @@
 				(pins "1" "4" "2" "3")
 			)
 		)
-		(attr smd)
+		(attr smd exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 0.63 0.8)
@@ -7449,7 +7449,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2892547"
+		(property "LCSC" "C77131"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -7647,7 +7647,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2892547"
+		(property "LCSC" "C77131"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -11210,7 +11210,7 @@
 				(pins "1")
 			)
 		)
-		(attr smd)
+		(attr smd exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -6.46 -3.84)
@@ -13753,7 +13753,7 @@
 			)
 		)
 		(zone_connect 1)
-		(attr allow_soldermask_bridges)
+		(attr exclude_from_bom allow_soldermask_bridges)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -0.15 -0.75)
@@ -17922,7 +17922,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C13125"
+		(property "LCSC" "C347476"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -19674,6 +19674,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C7542972"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "f243af2d-0747-4306-a34a-6a14286ddff4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property ki_fp_filters "*Fuse*")
 		(path "/b1000004-0000-0000-0000-000000000004/517e59dd-20e6-41c5-b12c-2376bf89e8ca")
 		(sheetname "/User_Interface/")
@@ -20288,14 +20299,6 @@
 				(xyz 0 0 0)
 			)
 		)
-	)
-	(segment
-		(start 144.915 84.96)
-		(end 143.845 84.96)
-		(width 0.15)
-		(layer "F.Cu")
-		(net "Net-(J1-In)")
-		(uuid "01691aac-92f0-4a19-baca-1bc5594360df")
 	)
 	(gr_rect
 		(start 134.4 79.2)
@@ -26538,6 +26541,14 @@
 		(layer "B.Cu")
 		(net "/MCU/VREF")
 		(uuid "e1665981-1aa1-43b9-a4e1-b028e76a05ef")
+	)
+	(segment
+		(start 144.915 84.96)
+		(end 143.845 84.96)
+		(width 0.15)
+		(layer "F.Cu")
+		(net "Net-(J1-In)")
+		(uuid "01691aac-92f0-4a19-baca-1bc5594360df")
 	)
 	(segment
 		(start 145.77 84.96)

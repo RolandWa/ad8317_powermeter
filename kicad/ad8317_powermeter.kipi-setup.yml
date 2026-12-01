@@ -14,8 +14,27 @@ vrms:
     ref: C26
     net: GND
     pins: []
+  input_ground: null
   ground_sense: null
-  phases: []
+  phases:
+  - output:
+      ref: C27
+      net: +5V
+      pins: []
+    input: null
+    ground:
+      ref: C27
+      net: GND
+      pins: []
+  - output:
+      ref: C28
+      net: +5V
+      pins: []
+    input: null
+    ground:
+      ref: C28
+      net: GND
+      pins: []
   current_limit_a: 5.0
   dropout_v: 0.0
   vin_min: null
@@ -48,6 +67,7 @@ vrms:
     ref: U6
     net: GND
     pins: []
+  input_ground: null
   ground_sense: null
   phases: []
   current_limit_a: 0.6
@@ -82,6 +102,7 @@ vrms:
     ref: U4
     net: GND
     pins: []
+  input_ground: null
   ground_sense: null
   phases: []
   current_limit_a: 0.6
@@ -113,7 +134,16 @@ loads:
   tol_max: null
   tol_pct: true
   tol_dv: false
+  dc_tol_min: null
+  dc_tol_max: null
+  dc_tol_pct: true
+  dc_tol_dv: false
+  ac_tol_min: null
+  ac_tol_max: null
+  ac_tol_pct: true
+  ac_tol_dv: false
   groups: []
+  sources: false
 - name: U2
   supply:
     ref: U2
@@ -128,7 +158,16 @@ loads:
   tol_max: null
   tol_pct: true
   tol_dv: false
+  dc_tol_min: null
+  dc_tol_max: null
+  dc_tol_pct: true
+  dc_tol_dv: false
+  ac_tol_min: null
+  ac_tol_max: null
+  ac_tol_pct: true
+  ac_tol_dv: false
   groups: []
+  sources: false
 - name: U7
   supply:
     ref: U7
@@ -143,7 +182,16 @@ loads:
   tol_max: null
   tol_pct: true
   tol_dv: false
+  dc_tol_min: null
+  dc_tol_max: null
+  dc_tol_pct: true
+  dc_tol_dv: false
+  ac_tol_min: null
+  ac_tol_max: null
+  ac_tol_pct: true
+  ac_tol_dv: false
   groups: []
+  sources: false
 - name: J3
   supply:
     ref: J3
@@ -158,7 +206,16 @@ loads:
   tol_max: null
   tol_pct: true
   tol_dv: false
+  dc_tol_min: null
+  dc_tol_max: null
+  dc_tol_pct: true
+  dc_tol_dv: false
+  ac_tol_min: null
+  ac_tol_max: null
+  ac_tol_pct: true
+  ac_tol_dv: false
   groups: []
+  sources: false
 links:
 - name: 5V to VBAT
   side_a:
@@ -171,6 +228,21 @@ links:
     pins: []
   resistance: 0.01
   esl_h: null
+  spice: null
+  more_sides: []
+- name: Q1
+  side_a:
+    ref: C13
+    net: /MCU/+3V3_A
+    pins: []
+  side_b:
+    ref: C4
+    net: /MCU/+3V3_RF
+    pins: []
+  resistance: 0.01
+  esl_h: null
+  spice: null
+  more_sides: []
 settings:
   max_edge_mm: 0.5
   min_angle_deg: 28.0
@@ -228,6 +300,9 @@ settings:
   conductor_by_layer: {}
   tol: 1.0e-10
   max_iter: 2000
+  large_pads_as_copper: false
+  large_pad_mm2: 10.0
+  pad_contact_share: 0.25
 via_current_limit_a: 1.0
 thermal:
   enabled: true
@@ -238,18 +313,234 @@ thermal:
   load_power: false
   max_temp_c: null
   max_rise_c: null
+  edges:
+  - name: Edge 1
+    temp_c: 25.0
+    width_mm: 0.0
+    points:
+    - - 214.4
+      - 67.8
+    - - 140.4
+      - 67.8
+  - name: Edge 2
+    temp_c: 25.0
+    width_mm: 0.0
+    points:
+    - - 140.4
+      - 67.8
+    - - 140.3703
+      - 68.4459
+    - - 140.2811
+      - 69.0864
+    - - 140.1331
+      - 69.7158
+    - - 139.9277
+      - 70.3289
+    - - 139.6666
+      - 70.9205
+    - - 139.352
+      - 71.4854
+    - - 138.9866
+      - 72.0189
+    - - 138.5736
+      - 72.5164
+    - - 138.1164
+      - 72.9736
+    - - 137.6189
+      - 73.3866
+    - - 137.0854
+      - 73.752
+    - - 136.5205
+      - 74.0666
+    - - 135.9289
+      - 74.3277
+    - - 135.3158
+      - 74.5331
+    - - 134.6864
+      - 74.6811
+    - - 134.0459
+      - 74.7703
+    - - 133.4
+      - 74.8
+  - name: Edge 3
+    temp_c: 25.0
+    width_mm: 0.0
+    points:
+    - - 133.4
+      - 74.8
+    - - 133.4
+      - 81.3116
+  - name: Edge 4
+    temp_c: 25.0
+    width_mm: 0.0
+    points:
+    - - 133.4
+      - 81.3116
+    - - 140.4452
+      - 81.3116
+  - name: Edge 5
+    temp_c: 25.0
+    width_mm: 0.0
+    points:
+    - - 140.4452
+      - 81.3116
+    - - 140.4452
+      - 88.6116
+  - name: Edge 6
+    temp_c: 25.0
+    width_mm: 0.0
+    points:
+    - - 140.4452
+      - 88.6116
+    - - 133.4
+      - 88.6116
+  - name: Edge 7
+    temp_c: 25.0
+    width_mm: 0.0
+    points:
+    - - 133.4
+      - 88.6116
+    - - 133.4
+      - 94.8
+  - name: Edge 8
+    temp_c: 25.0
+    width_mm: 0.0
+    points:
+    - - 140.4
+      - 101.8
+    - - 214.4
+      - 101.8
+  - name: Edge 9
+    temp_c: 25.0
+    width_mm: 0.0
+    points:
+    - - 214.4
+      - 101.8
+    - - 214.4297
+      - 101.1541
+    - - 214.5189
+      - 100.5136
+    - - 214.6669
+      - 99.8842
+    - - 214.8723
+      - 99.2711
+    - - 215.1334
+      - 98.6795
+    - - 215.448
+      - 98.1146
+    - - 215.8134
+      - 97.5811
+    - - 216.2264
+      - 97.0836
+    - - 216.6836
+      - 96.6264
+    - - 217.1811
+      - 96.2134
+    - - 217.7146
+      - 95.848
+    - - 218.2795
+      - 95.5334
+    - - 218.8711
+      - 95.2723
+    - - 219.4842
+      - 95.0669
+    - - 220.1136
+      - 94.9189
+    - - 220.7541
+      - 94.8297
+    - - 221.4
+      - 94.8
+  - name: Edge 10
+    temp_c: 25.0
+    width_mm: 0.0
+    points:
+    - - 221.4
+      - 74.8
+    - - 220.7541
+      - 74.7703
+    - - 220.1136
+      - 74.6811
+    - - 219.4842
+      - 74.5331
+    - - 218.8711
+      - 74.3277
+    - - 218.2795
+      - 74.0666
+    - - 217.7146
+      - 73.752
+    - - 217.1811
+      - 73.3866
+    - - 216.6836
+      - 72.9736
+    - - 216.2264
+      - 72.5164
+    - - 215.8134
+      - 72.0189
+    - - 215.448
+      - 71.4854
+    - - 215.1334
+      - 70.9205
+    - - 214.8723
+      - 70.3289
+    - - 214.6669
+      - 69.7158
+    - - 214.5189
+      - 69.0864
+    - - 214.4297
+      - 68.4459
+    - - 214.4
+      - 67.8
+  - name: Edge 11
+    temp_c: 25.0
+    width_mm: 0.0
+    points:
+    - - 133.4
+      - 94.8
+    - - 134.0459
+      - 94.8297
+    - - 134.6864
+      - 94.9189
+    - - 135.3158
+      - 95.0669
+    - - 135.9289
+      - 95.2722
+    - - 136.5205
+      - 95.5334
+    - - 137.0854
+      - 95.848
+    - - 137.6189
+      - 96.2133
+    - - 138.1164
+      - 96.6264
+    - - 138.5736
+      - 97.0836
+    - - 138.9867
+      - 97.5811
+    - - 139.352
+      - 98.1146
+    - - 139.6666
+      - 98.6795
+    - - 139.9278
+      - 99.2711
+    - - 140.1331
+      - 99.8842
+    - - 140.2811
+      - 100.5136
+    - - 140.3703
+      - 101.1541
+    - - 140.4
+      - 101.8
 html_report: true
 report_format: html
 nets:
 - +5V
 - /MCU/+3V3
 - /MCU/+3V3_A
-- /MCU/ANALOG_PWR
-- /MCU/VBAT
-- /MCU/VREF
 - Net-(F1-Pad1)
 - GND
-excluded_nets: []
+excluded_nets:
+- /MCU/+3V3_A
+- /MCU/+3V3_RF
 stackup: null
 caps:
 - name: 100nF
@@ -270,6 +561,7 @@ caps:
   dielectric: X7R
   aging_pct_per_decade: 4.0
   mfg_tolerance_pct: 1.0
+  spice: null
 - name: 10uF/
   capacitance_f: 9.999999999999999e-06
   esl_h: 1.0000000000000002e-10
@@ -286,6 +578,7 @@ caps:
   dielectric: X7R
   aging_pct_per_decade: 2.0
   mfg_tolerance_pct: null
+  spice: null
 - name: 10uF/16V
   capacitance_f: 9.999999999999999e-06
   esl_h: 1.5e-10
@@ -298,6 +591,7 @@ caps:
   dielectric: X7R
   aging_pct_per_decade: 2.0
   mfg_tolerance_pct: null
+  spice: null
 - name: 1uF/
   capacitance_f: 1.0e-06
   esl_h: 1.5e-10
@@ -312,6 +606,7 @@ caps:
   dielectric: X7R
   aging_pct_per_decade: 2.0
   mfg_tolerance_pct: null
+  spice: null
 - name: 4.7uF
   capacitance_f: 4.7e-06
   esl_h: 1.0000000000000002e-10
@@ -323,6 +618,7 @@ caps:
   dielectric: X7R
   aging_pct_per_decade: 2.0
   mfg_tolerance_pct: 1.0
+  spice: null
 probes:
 - name: Main Power
   rail:
@@ -339,6 +635,10 @@ probes:
   target_points:
   - - 65000000.0
     - 2.0
+  step_a: null
+  slew_a_per_us: null
+  package: ''
+  die_port: 0
 - name: U1
   rail:
     ref: C5
@@ -352,6 +652,10 @@ probes:
   target_hz: 63661977.2368
   target_custom: false
   target_points: []
+  step_a: null
+  slew_a_per_us: null
+  package: ''
+  die_port: 0
 - name: U4 input
   rail:
     ref: U4
@@ -365,6 +669,11 @@ probes:
   target_hz: null
   target_custom: false
   target_points: []
+  step_a: null
+  slew_a_per_us: null
+  package: ''
+  die_port: 0
+packages: []
 ac:
   f_start_hz: 1000.0
   f_stop_hz: 300000000.0
@@ -374,9 +683,11 @@ ac:
   grading: 0.3
   min_edge_mm: 0.03
   grade_near_rail_only: true
+  coarsen_far: true
+  far_max_edge_mm: 5.0
   loss_tangent: 0.02
   default_er: 4.3
-  rail: C25
+  rail: U4
   ground: GND
   html_report: true
   report_format: html
@@ -407,4 +718,4 @@ noise:
   scan_logic_v: 3.3
   html_report: false
   report_format: html
-format_version: 1
+format_version: 2

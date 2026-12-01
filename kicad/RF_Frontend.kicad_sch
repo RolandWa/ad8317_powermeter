@@ -2620,7 +2620,7 @@
 				)
 			)
 		)
-		(property "Mouser" "CL05B473KB5NNNC"
+		(property "Mouser" "AC0402KRX7R9BB473"
 			(at 129.54 97.79 90)
 			(hide yes)
 			(show_name no)
@@ -2642,7 +2642,7 @@
 				)
 			)
 		)
-		(property "TME" "CL05B473KB5NNNC"
+		(property "TME" "C1005X7R1H473K050BB"
 			(at 129.54 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -3443,7 +3443,7 @@
 				)
 			)
 		)
-		(property "Mouser" "CL05B473KB5NNNC"
+		(property "Mouser" "AC0402KRX7R9BB473"
 			(at 129.54 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -3465,7 +3465,7 @@
 				)
 			)
 		)
-		(property "TME" "CL05B473KB5NNNC"
+		(property "TME" "C1005X7R1H473K050BB"
 			(at 129.54 106.68 0)
 			(hide yes)
 			(show_name no)
