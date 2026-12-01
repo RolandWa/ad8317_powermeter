@@ -1,26 +1,18 @@
-Symbol,Quantity,Customer_ref,Value,Qty_exact_5_boards,Note
-CL05B473KB5NNNC,12,"C1,C2",47nF,10,
-GRM1555C1H102JA01D,7,C3,1nF / C0G,5,
-CL05B104KB54PNC,72,"C4,C7,C9,C13,C17,C18,C19,C22,C25,C26,C27,C30",100nF,60,
-CL21A106KOQNNNE,36,"C5,C8,C12,C14,C15,C16",10uF/,30,
-GRM1555C1H8R2CA01D,7,C6,8.2pF / C0G,5,
-CL05B104KB54PNC,7,C10,100nF,5,
-CL21A475KAQNNNE,7,C11,4.7uF,5,
-GRM1555C1H180JA01D,12,"C20,C21",18pF / C0G,10,
-CL05A105KA5NQNC,24,"C23,C24,C31,C32",1uF/,20,
-GRM21BR61C106KE15L,12,"C28,C29",10uF/16V,10,
-OSG80402C1E,12,"D1,D2",LED,10,Optosupply yellow-green 0402 (TME lists it); Mouser not found
-1812L110/33MR,5,F1,2A max / 8V max,5,"PTC 1812, hold 1.1 A / trip 2.2 A / 33 V (Littelfuse, TME page found); old LP-MSM200 not found at TME; check vs 2 A / 8 V requirement"
-B2B-XH-AM(LF)(SN),5,J4,Conn_01x02_Pin,5,JST XH 2-pin header (B2B-XH-AM); mating battery plug must match polarity
-AR0402-50R-0.1%,7,R1,50R,5,"Viking AR02BTCY0500, TME page found"
-RC0402FR-071KL,12,"R3,R11",1k,10,
-RC0402FR-0712KL,7,R5,12k,5,
-RC0402FR-0710KL,18,"R6,R20,R23",10K,15,
-RC0402FR-071K5L,18,"R7,R14,R15",1k5,15,
-RC0402FR-075K1L,12,"R9,R10",5K1,10,
-RC0402FR-072KL,7,R12,2k,5,
-RC0402JR-070RL,12,"R13,R26",0R,10,
-NCP15XH103F03RC,12,"R16,R21",10k NTC Thermistor,10,
-RC0402FR-07100KL,36,"R17,R18,R19,R22,R24,R25",100k,30,
-B3FS-1002P,10,"SW1,SW2",SW_Omron_B3FS,10,
-AKY0638,5,BAT1,Li-Po 3.7 V 1200 mAh,5,"TME AKY0638 per DRD (Akyga LP603450, 3.7 V 1200 mAh); old schematic field AKY-LP654060 is a different cell: confirm plug fits J4"
+Line,Supplier,Supplier_PN,PN_type,Manufacturer,MPN,Description,Refs,Qty_per_board,Qty_5_boards,Qty_to_order,Note
+1,TME,C1005X7R1H473K050BB,TME symbol,TDK,C1005X7R1H473K050BB,47 nF 50 V X7R 0402 (DC block),"C1,C2",2,10,12,Replaces CL05B473KB5NNNC (not offered by TME or Mouser). Keep the 50 V rating: the front foil states Max DC 50 V. Stock about 3.9k (search snapshot)
+2,TME,GRM1555C1H102JA01D,TME symbol,Murata,GRM1555C1H102JA01D,1 nF 50 V C0G 0402,C3,1,5,7,Stock 239k
+3,TME,CL21A106KOQNNNE,TME symbol,Samsung Electro-Mechanics,CL21A106KOQNNNE,10 uF 16 V X5R 0805,"C5,C8,C12,C14,C15,C16",6,30,36,Stock 186k
+4,TME,CL21A475KAQNNNE,TME symbol,Samsung Electro-Mechanics,CL21A475KAQNNNE,4.7 uF 25 V X5R 0805,C11,1,5,7,Stock about 99k
+5,TME,GRM1555C1H180JA01D,TME symbol,Murata,GRM1555C1H180JA01D,18 pF 50 V C0G 0402 (crystal load),"C20,C21",2,10,12,"Page exists, stock not confirmed"
+6,TME,CL05A105KA5NQNC,TME symbol,Samsung Electro-Mechanics,CL05A105KA5NQNC,1 uF 25 V X5R 0402,"C23,C24,C31,C32",4,20,24,Stock about 67k
+7,TME,AR0402-50R-0.1%,TME symbol,Viking,AR02BTCY0500,50 ohm 0.1 % thin film 0402 (RF termination),R1,1,5,7,"Page exists, stock not confirmed"
+8,TME,RC0402FR-071KL,TME symbol,Yageo,RC0402FR-071KL,1 kohm 1 % 0402,"R3,R11",2,10,12,Stock 89.7k
+9,TME,RC0402FR-0712KL,TME symbol,Yageo,RC0402FR-0712KL,12 kohm 1 % 0402,R5,1,5,7,Stock 19.4k
+10,TME,RC0402FR-0710KL,TME symbol,Yageo,RC0402FR-0710KL,10 kohm 1 % 0402,"R6,R20,R23",3,15,18,Stock unclear (392 in one snapshot): check before ordering
+11,TME,RC0402FR-071K5L,TME symbol,Yageo,RC0402FR-071K5L,1.5 kohm 1 % 0402,"R7,R14,R15",3,15,18,Stock 7.2k
+12,TME,RC0402FR-075K1L,TME symbol,Yageo,RC0402FR-075K1L,5.1 kohm 1 % 0402,"R9,R10",2,10,12,Stock 194k
+13,TME,NCP15XH103F03RC,TME symbol,Murata,NCP15XH103F03RC,10 kohm NTC 0402 B=3380 K (battery temperature),"R16,R21",2,10,12,Mouser marks it end of life (2025-03); TME stock figures conflict (162 vs 50k). Order the whole quantity at once
+14,TME,OSG80402C1E,TME symbol,Optosupply,OSG80402C1E,LED yellow-green 0402,"D1,D2",2,10,12,Listed by TME; stock not confirmed
+15,TME,1812L110/33MR,TME symbol,Littelfuse,1812L110/33MR,PTC fuse 1812 hold 1.1 A trip 2.2 A 33 V,F1,1,5,5,Check against the 2 A / 8 V requirement of the schematic
+16,TME,AO3401A,TME symbol,Alpha and Omega,AO3401A,P-channel MOSFET 30 V SOT-23,Q1,1,5,5,Stock 26k to 56k; not found at Mouser
+17,TME,AKY-LP603450,TME symbol,Akyga,AKY-LP603450,Li-Po 3.7 V 1200 mAh with protection (LP603450),BAT1,1,5,5,CHECK BEFORE ORDER: cable plug is JST SYP-02T-1 while board connector J4 is JST XH; polarity not documented. Datasheet: doc/AKY0638.pdf

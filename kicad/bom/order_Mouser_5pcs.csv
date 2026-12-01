@@ -1,12 +1,19 @@
-Mouser_or_Mfr_PN,Quantity,Customer_ref,Value,Qty_exact_5_boards,Note
-BMI-S-101,5,J6,RFShield_OnePiece,5,Laird BMI-S-101 (Mouser page found): Mouser lists width 12.1 mm vs 12.70 mm in footprint; check drawing
-AO3401A,5,Q1,AO3401A,5,
-AD8317ACPZ-R7,5,U1,AD8317,5,LFCSP-8 with exposed pad: needs hot air/paste for hand assembly
-STM32F373RCT6,5,U2,STM32F373RCTx,5,
-REF3030AIDBZR,5,U3,REF3030,5,
-584-ADP150AUJZ-3.3R7,5,U4,ADP150AUJZ-3.3-R7,5,Mouser notice: item being discontinued; check stock at both distributors
-BQ24092DGQT,5,U5,BQ24092DGQ,5,
-AP2112K-3.3TRG1,5,U6,AP2112K-3.3,5,
-M24C32-WMN6TP,5,U7,M24C32-WMN6TP,5,
-TPD4E1U06DBVR,5,U8,TPD4E1U06,5,
-815-ABMM2-8-E2T,5,Y1,ABMM2-8.000MHZ-E2-T / 8MHz,5,Mouser number 815-ABMM2-8-E2T found
+Line,Supplier,Supplier_PN,PN_type,Manufacturer,MPN,Description,Refs,Qty_per_board,Qty_5_boards,Qty_to_order,Note
+1,Mouser,584-AD8317ACPZ-R7,Mouser no.,Analog Devices,AD8317ACPZ-R7,Log detector LFCSP-8,U1,1,5,5,Not at TME. Hot air or paste needed (exposed pad)
+2,Mouser,511-STM32F373RCT6,Mouser no.,STMicroelectronics,STM32F373RCT6,MCU STM32F373RCT6 LQFP-64,U2,1,5,5,TME offers it only while stock lasts
+3,Mouser,595-REF3030AIDBZR,Mouser no.,Texas Instruments,REF3030AIDBZR,3.0 V reference SOT-23,U3,1,5,5,
+4,Mouser,584-ADP150AUJZ-3.3R7,Mouser no.,Analog Devices,ADP150AUJZ-3.3-R7,Low-noise LDO 3.3 V TSOT-23-5,U4,1,5,5,"Mouser: no longer carried once stock is depleted. Not at TME. Buy now, plan a replacement for a later build"
+5,Mouser,595-BQ24092DGQT,Mouser no.,Texas Instruments,BQ24092DGQT,Li-Ion charger HVSSOP-10,U5,1,5,5,TME lists it with stock 0 (hardly available)
+6,Mouser,621-AP2112K-3.3TRG1,Mouser no.,Diodes Inc,AP2112K-3.3TRG1,LDO 3.3 V 600 mA SOT-25,U6,1,5,5,Also at TME (stock 6.4k). Mouser cut tape limit 750 per line
+7,Mouser,511-M24C32-WMN6TP,Mouser no.,STMicroelectronics,M24C32-WMN6TP,EEPROM 32 kbit I2C SO8,U7,1,5,5,Mouser marks it NRND; TME stock 0. Plan an alternative for a later build
+8,Mouser,595-TPD4E1U06DBVR,Mouser no.,Texas Instruments,TPD4E1U06DBVR,ESD array 4 channels SOT-23-6,U8,1,5,5,
+9,Mouser,815-ABMM2-8-E2T,Mouser no.,Abracon,ABMM2-8.000MHZ-E2-T,Crystal 8 MHz 18 pF 6.0 x 3.6 mm,Y1,1,5,5,Hand soldering; pads 2 and 4 go to GND (lid)
+10,Mouser,CL05B104KB54PNC,MPN search,Samsung Electro-Mechanics,CL05B104KB54PNC,100 nF 50 V X7R 0402,"C4,C7,C9,C10,C13,C17,C18,C19,C22,C25,C26,C27,C30",13,65,78,TME stock 0; Mouser stock about 1.96M (search snapshot)
+11,Mouser,GRM1555C1H8R2CA01D,MPN search,Murata,GRM1555C1H8R2CA01D,8.2 pF 50 V C0G 0402,C6,1,5,7,Withdrawn at TME; Mouser stock about 24k
+12,Mouser,GRM21BR61C106KE15L,MPN search,Murata,GRM21BR61C106KE15L,10 uF 16 V X5R 0805,"C28,C29",2,10,12,TME stock 0; Mouser regional stock conflicts
+13,Mouser,603-RC0402FR-072KL,Mouser no.,Yageo,RC0402FR-072KL,2 kohm 1 % 0402,R12,1,5,7,"TME stock 0, minimum order 100"
+14,Mouser,603-RC0402JR-070RL,Mouser no.,Yageo,RC0402JR-070RL,0 ohm 0402,"R13,R26",2,10,12,TME stock 0
+15,Mouser,603-RC0402FR-07100KL,Mouser no.,Yageo,RC0402FR-07100KL,100 kohm 1 % 0402,"R17,R18,R19,R22,R24,R25",6,30,36,TME stock unclear
+16,Mouser,653-B3FS-1002P,Mouser no.,Omron (Aratas),B3FS-1002P,Tactile switch SMD 6x6 mm 1.47 N,"SW1,SW2",2,10,10,1.47 N variant; B3FS-1000P is 0.98 N. Mouser stock 12k+
+17,Mouser,B2B-XH-AM(LF)(SN),MPN search,JST,B2B-XH-AM(LF)(SN),"JST XH 2-pin header, top entry with boss",J4,1,5,5,Mouser web slug is B2B-XH-AMLFSN: search by MPN. Not at TME (TME has B2B-XH-A without boss). Mating housing XHP-2 and SXH crimp contacts are not in this list
+18,Mouser,BMI-S-101,MPN search,Laird,BMI-S-101,RF shield one piece 13.66 mm,J6,1,5,5,"Mouser lists width 12.1 mm, footprint has 12.70 mm: check the Laird drawing before ordering"
