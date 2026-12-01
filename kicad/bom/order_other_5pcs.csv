@@ -1,0 +1,5 @@
+Refs,Value,Quantity,Source_hint,Note
+FL1,0603USB-142,5,Coilcraft direct: 0603USB-142MLC,Coilcraft 0603USB-142: order MLC suffix (0603USB-142MLC) from Coilcraft direct; MLB not available at Mouser; not at TME
+J1,60312202114307,5,DigiKey 60312202114307 (or RS 181-0009),Wurth WR-SMA edge launch; not found at TME/Mouser; DigiKey (USD 12.45 at snapshot) or RS 181-0009
+J2,USB_C_Receptacle_USB2.0_16P,5,LCSC C2988369 (or DigiKey),G-Switch GT-USB-7010ASV; not found at TME/Mouser; LCSC C2988369 (JLC part page exists)
+J5,Conn_ARM_JTAG_SWD_10_UART,5,to be chosen,2x5 1.27 mm SMD header: no TME/Mouser number chosen (JLC C59983 is a generic header)

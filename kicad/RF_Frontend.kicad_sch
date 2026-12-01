@@ -2318,7 +2318,29 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "GRM1555C1H102JA01D"
+			(at 191.77 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C76947"
+			(at 191.77 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "GRM1555C1H102JA01D"
 			(at 191.77 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -2408,8 +2430,30 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "RC0402FR-071KL"
 			(at 180.34 106.68 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C9900199398"
+			(at 180.34 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "RC0402FR-071KL"
+			(at 180.34 106.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2576,8 +2620,30 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "CL05B473KB5NNNC"
 			(at 129.54 97.79 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C880605"
+			(at 129.54 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "CL05B473KB5NNNC"
+			(at 129.54 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2659,6 +2725,17 @@
 			)
 		)
 		(property "Description" "One-piece EMI RF shielding cabinet"
+			(at 48.26 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser" "BMI-S-101"
 			(at 48.26 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -2882,6 +2959,28 @@
 				(justify left)
 			)
 		)
+		(property "TME" ""
+			(at 91.44 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Digikey" "60312202114307"
+			(at 91.44 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "c57493fa-b2f9-4eec-b6a4-92f20e3f070f")
 		)
@@ -2973,7 +3072,7 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "RC0402FR-071KL"
 			(at 181.61 100.33 90)
 			(hide yes)
 			(show_name no)
@@ -2984,7 +3083,7 @@
 				)
 			)
 		)
-		(property "TME" "RC0402JR-071K8"
+		(property "TME" "RC0402FR-071KL"
 			(at 181.61 100.33 90)
 			(hide yes)
 			(show_name no)
@@ -3098,7 +3197,29 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "AD8317ACPZ-R7"
+			(at 161.29 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C578693"
+			(at 161.29 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "AD8317ACPZ-R7"
 			(at 161.29 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -3210,8 +3331,30 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "CL21A106KOQNNNE"
 			(at 154.94 68.58 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1713"
+			(at 154.94 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "CL21A106KOQNNNE"
+			(at 154.94 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3300,8 +3443,30 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "CL05B473KB5NNNC"
 			(at 129.54 106.68 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C880605"
+			(at 129.54 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "CL05B473KB5NNNC"
+			(at 129.54 106.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3402,7 +3567,7 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "CL05B104KB54PNC"
 			(at 154.94 82.55 90)
 			(hide yes)
 			(show_name no)
@@ -3413,7 +3578,7 @@
 				)
 			)
 		)
-		(property "TME" "AC0402KRX7R7BB104"
+		(property "TME" "CL05B104KB54PNC"
 			(at 154.94 82.55 90)
 			(hide yes)
 			(show_name no)
@@ -3584,7 +3749,29 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "GRM1555C1H8R2CA01D"
+			(at 163.83 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1579"
+			(at 163.83 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "GRM1555C1H8R2CA01D"
 			(at 163.83 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -3834,7 +4021,29 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "RC0402FR-0712KL"
+			(at 180.34 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25752"
+			(at 180.34 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "RC0402FR-0712KL"
 			(at 180.34 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -3939,6 +4148,17 @@
 			)
 		)
 		(property "TME" "AR0402-50R-0.1%"
+			(at 115.57 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C51048227"
 			(at 115.57 101.6 0)
 			(hide yes)
 			(show_name no)

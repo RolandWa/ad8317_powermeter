@@ -1,0 +1,12 @@
+Mouser_or_Mfr_PN,Quantity,Customer_ref,Value,Qty_exact_5_boards,Note
+BMI-S-101,5,J6,RFShield_OnePiece,5,Laird BMI-S-101 (Mouser page found): Mouser lists width 12.1 mm vs 12.70 mm in footprint; check drawing
+AO3401A,5,Q1,AO3401A,5,
+AD8317ACPZ-R7,5,U1,AD8317,5,LFCSP-8 with exposed pad: needs hot air/paste for hand assembly
+STM32F373RCT6,5,U2,STM32F373RCTx,5,
+REF3030AIDBZR,5,U3,REF3030,5,
+584-ADP150AUJZ-3.3R7,5,U4,ADP150AUJZ-3.3-R7,5,Mouser notice: item being discontinued; check stock at both distributors
+BQ24092DGQT,5,U5,BQ24092DGQ,5,
+AP2112K-3.3TRG1,5,U6,AP2112K-3.3,5,
+M24C32-WMN6TP,5,U7,M24C32-WMN6TP,5,
+TPD4E1U06DBVR,5,U8,TPD4E1U06,5,
+815-ABMM2-8-E2T,5,Y1,ABMM2-8.000MHZ-E2-T / 8MHz,5,Mouser number 815-ABMM2-8-E2T found

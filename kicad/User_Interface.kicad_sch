@@ -3907,7 +3907,7 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "CL05B104KB54PNC"
 			(at 113.03 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -3918,7 +3918,7 @@
 				)
 			)
 		)
-		(property "TME" "AC0402KRX7R7BB104"
+		(property "TME" "CL05B104KB54PNC"
 			(at 113.03 106.68 90)
 			(hide yes)
 			(show_name no)
@@ -4022,7 +4022,7 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "CL05B104KB54PNC"
 			(at 67.31 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -4033,7 +4033,7 @@
 				)
 			)
 		)
-		(property "TME" "AC0402KRX7R7BB104"
+		(property "TME" "CL05B104KB54PNC"
 			(at 67.31 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -4124,7 +4124,7 @@
 				)
 			)
 		)
-		(property "TME" "LP-MSM200"
+		(property "TME" "1812L110/33MR"
 			(at 88.9 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -4136,6 +4136,17 @@
 			)
 		)
 		(property "Mouser" ""
+			(at 88.9 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C7542972"
 			(at 88.9 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -4567,6 +4578,39 @@
 				)
 			)
 		)
+		(property "LCSC" "C124691"
+			(at 101.6 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "TPD4E1U06DBVR"
+			(at 101.6 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser" "TPD4E1U06DBVR"
+			(at 101.6 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "6"
 			(uuid "c0d80590-36f2-4e81-8321-527c1d599a34")
 		)
@@ -4928,8 +4972,19 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "RC0402FR-075K1L"
 			(at 137.16 119.38 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "RC0402FR-075K1L"
+			(at 137.16 119.38 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5041,8 +5096,19 @@
 				)
 			)
 		)
-		(property "Mouser" ""
+		(property "Mouser" "RC0402FR-075K1L"
 			(at 137.16 111.76 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "RC0402FR-075K1L"
+			(at 137.16 111.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5210,6 +5276,17 @@
 			)
 		)
 		(property "Mouser" ""
+			(at 63.5 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2988369"
 			(at 63.5 121.92 0)
 			(hide yes)
 			(show_name no)
